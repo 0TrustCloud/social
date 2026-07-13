@@ -1,0 +1,24 @@
+---
+pid: 9408
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "nslookup -type=A ns.0trust.services 67.205.145.138 2>&1; Write-Host \"---\"; Test-NetConnection -ComputerName 67.205.145.138 -Port 53 -WarningAction SilentlyContinue 2>&1 | Select-Object RemoteAddress,TcpTestSucceeded"
+started_at: 2026-07-07T00:23:53.895Z
+running_for_ms: 52930007 
+---
+DNS request timed out.
+    timeout was 2 seconds.
+Server:  UnKnown
+Address:  67.205.145.138
+
+DNS request timed out.
+    timeout was 2 seconds.
+DNS request timed out.
+    timeout was 2 seconds.
+*** Request to UnKnown timed-out
+
+---
+
+RemoteAddress  TcpTestSucceeded
+-------------  ----------------
+67.205.145.138            False
+

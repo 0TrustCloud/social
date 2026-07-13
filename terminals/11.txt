@@ -1,0 +1,47 @@
+---
+pid: 9556
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\grego\\0TrustCloud\\deploy\\push-bandy.ps1\""
+started_at: 2026-07-07T01:43:04.203Z
+running_for_ms: 48180010 
+---
+Building Bandy (bandy.chat) for Linux...
+Ensuring bandy.0trust.cloud DNS...
+Updated bandy.0trust.cloud -> 206.189.239.120
+Syncing to root@0trust.cloud...
+● bandy.service - bandy.chat (0Trust VPI consumer)
+     Loaded: loaded (/etc/systemd/system/bandy.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-07-07 01:43:32 UTC; 2s ago
+   Main PID: 124242 (bandy)
+      Tasks: 3 (limit: 2315)
+     Memory: 3.2M (peak: 3.4M)
+        CPU: 25ms
+     CGroup: /system.slice/bandy.service
+             └─124242 /opt/0trust/bin/bandy
+
+Jul 07 01:43:32 ubuntu-s-1vcpu-2gb-nyc1 systemd[1]: Started bandy.service - bandy.chat (0Trust VPI consumer).
+Jul 07 01:43:32 ubuntu-s-1vcpu-2gb-nyc1 bandy[124242]: 2026/07/07 01:43:32 [Bandy] bandy.chat listening on :3084 (identity: https://bandy.0trust.cloud)
+LISTEN 0      4096               *:3084            *:*    users:(("bandy",pid=124242,fd=7))                      
+Reading OIDC clients from root@0trust.cloud ...
+Configuring williwaw.env on root@165.22.14.101 ...
+Configuring ack.env on root@0trust.cloud ...bash: line 7: ^OTRUST_CLIENT_ID=.*: command not found
+sed: -e expression #1, char 1: unterminated `s' command
+bash: line 7: /opt/0trust/config/williwaw.env: Permission denied
+bash: line 7: OTRUST_CLIENT_ID=0tc_ceaf5297c239: command not found
+
+Configuring bandy.env on root@0trust.cloud ...bash: line 7: ^OTRUST_CLIENT_ID=.*: command not found
+bash: line 7: /opt/0trust/config/ack.env: Permission denied
+bash: line 7: OTRUST_CLIENT_ID=0tc_d1c9572e0ebc: command not found
+sed: -e expression #1, char 1: unterminated `s' command
+
+Configuring motionkb.env on root@0trust.cloud ...bash: line 7: OTRUST_CLIENT_ID=0tc_07ffd5df1596: command not found
+bash: line 7: ^OTRUST_CLIENT_ID=.*: command not found
+bash: line 7: /opt/0trust/config/bandy.env: Permission denied
+sed: -e expression #1, char 1: unterminated `s' command
+
+Product OIDC credentials synced.bash: line 7: ^OTRUST_CLIENT_ID=.*: command not found
+bash: line 7: OTRUST_CLIENT_ID=0tc_b0fa4aa3250a: command not found
+bash: line 7: /opt/0trust/config/motionkb.env: Permission denied
+
+Bandy deploy complete - https://bandy.chat on :3084
+sed: -e expression #1, char 1: unterminated `s' command

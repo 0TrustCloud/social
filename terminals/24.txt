@@ -1,0 +1,9 @@
+---
+pid: 9444
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "cd C:\\Users\\grego\\0TrustCloud\\cmd\\williwaw && go test ./... -count=1 2>&1"
+started_at: 2026-07-07T14:53:10.926Z
+running_for_ms: 775004   
+---
+ok  github.com/0TrustCloud/williwaw1.700s
+?   github.com/0TrustCloud/williwaw/otrust[no test files]

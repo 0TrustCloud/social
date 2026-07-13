@@ -1,0 +1,13 @@
+---
+pid: 19940
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "pwsh -File C:\\Users\\grego\\0TrustCloud\\deploy\\push-social.ps1"
+started_at: 2026-07-07T00:46:07.848Z
+running_for_ms: 51600003 
+---
+Building social CDN binary...
+Syncing to root@0trust.cloud:/opt/0trust ...
+Created symlink /etc/systemd/system/multi-user.target.wants/social.service → /etc/systemd/system/social.service.
+active
+{"cold_tier":"ultimate_db","hot_bytes":0,"media_kinds":["image","audio","video"],"ns":["ns.0trust.cloud","ns.0trust.services","ns.0trust.social"],"role":"content-delivery-node","service":"0trust.social"}
+Deployed social CDN to 0trust.cloud:3085

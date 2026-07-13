@@ -1,0 +1,8 @@
+---
+pid: 3988
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "Set-Location C:\\Users\\grego\\0TrustCloud; $env:GOOS='linux'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'; go build -o bin/ack ./ack; Remove-Item Env:GOOS,Env:GOARCH,Env:CGO_ENABLED -ErrorAction SilentlyContinue; ssh root@0trust.cloud \"mkdir -p /opt/0trust/bin/.upload /opt/0trust/ack/ui\"; scp bin/ack root@0trust.cloud:/opt/0trust/bin/.upload/; scp -r ack/ui root@0trust.cloud:/opt/0trust/ack/; ssh root@0trust.cloud \"mv -f /opt/0trust/bin/.upload/ack /opt/0trust/bin/ack; chmod +x /opt/0trust/bin/ack; systemctl restart ack; sleep 2; systemctl is-active ack\""
+started_at: 2026-07-07T02:10:33.033Z
+running_for_ms: 46534998 
+---
+active

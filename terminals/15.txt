@@ -1,0 +1,19 @@
+---
+pid: 19452
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "Set-Location C:\\Users\\grego\\0TrustCloud; $env:GOOS='linux'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'; go build -o bin/ack ./ack; Remove-Item Env:GOOS,Env:GOARCH,Env:CGO_ENABLED -ErrorAction SilentlyContinue; ssh root@0trust.cloud \"mkdir -p /opt/0trust/bin/.upload /opt/0trust/ack/ui\"; scp bin/ack root@0trust.cloud:/opt/0trust/bin/.upload/; scp -r ack/ui root@0trust.cloud:/opt/0trust/ack/; ssh root@0trust.cloud \"mv -f /opt/0trust/bin/.upload/ack /opt/0trust/bin/ack; chmod +x /opt/0trust/bin/ack; systemctl restart ack; sleep 2; systemctl status ack --no-pager -l\""
+started_at: 2026-07-07T01:57:41.220Z
+running_for_ms: 47304994 
+---
+● ack.service - defcon.chat (0Trust VPI consumer)
+     Loaded: loaded (/etc/systemd/system/ack.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-07-07 01:58:01 UTC; 2s ago
+   Main PID: 125942 (ack)
+      Tasks: 3 (limit: 2315)
+     Memory: 2.3M (peak: 2.5M)
+        CPU: 17ms
+     CGroup: /system.slice/ack.service
+             └─125942 /opt/0trust/bin/ack
+
+Jul 07 01:58:01 ubuntu-s-1vcpu-2gb-nyc1 systemd[1]: Started ack.service - defcon.chat (0Trust VPI consumer).
+Jul 07 01:58:01 ubuntu-s-1vcpu-2gb-nyc1 ack[125942]: 2026/07/07 01:58:01 [Ack] defcon.chat listening on :3083 (identity: https://defcon.0trust.cloud)

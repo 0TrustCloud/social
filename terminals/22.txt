@@ -1,0 +1,44 @@
+---
+pid: 12412
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "cd C:\\Users\\grego\\0TrustCloud && pwsh -File deploy/push-motionkb.ps1"
+started_at: 2026-07-07T02:32:59.788Z
+running_for_ms: 45184997 
+---
+Building Linux binaries (MotionKB + edge services)...
+Deploying MotionKB site designer to root@0trust.cloud ...
+Synced MotionKB OIDC credentials
+● motionkb.service - MotionKB (guikit + ultimate_db)
+     Loaded: loaded (/etc/systemd/system/motionkb.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-07-07 02:33:49 UTC; 2s ago
+   Main PID: 130308 (motionkb)
+      Tasks: 3 (limit: 2315)
+     Memory: 2.4M (peak: 2.6M)
+        CPU: 19ms
+     CGroup: /system.slice/motionkb.service
+             └─130308 /opt/0trust/bin/motionkb
+
+Jul 07 02:33:49 ubuntu-s-1vcpu-2gb-nyc1 systemd[1]: Started motionkb.service - MotionKB (guikit + ultimate_db).
+Jul 07 02:33:49 ubuntu-s-1vcpu-2gb-nyc1 motionkb[130308]: 2026/07/07 02:33:49 [MotionKB] CMS https://motionkb.com | mirror https://0trust.motionkb.com | public https://0trust.codes (identity https://motionkb.0trust.cloud)
+local:303
+motionkb.com:200
+0trust.motionkb.com:301
+0trust.codes:303
+Updated motionkb.0trust.cloud -> 206.189.239.120
+Reading OIDC clients from root@0trust.cloud ...
+Configuring williwaw.env on root@165.22.14.101 ...
+active
+Configuring ack.env on root@0trust.cloud ...
+active
+Configuring bandy.env on root@0trust.cloud ...
+active
+Configuring motionkb.env on root@0trust.cloud ...
+active
+Product OIDC credentials synced.
+MotionKB deploy complete
+  https://motionkb.com              (CMS / zero-code site designer)
+  https://{sub}.motionkb.com      (published user sites)
+  https://0trust.codes            (canonical public SDK docs)
+  https://motionkb.0trust.cloud   (identity plane)
+  sign in: https://motionkb.com/auth (redirects to identity plane)
+  DNS: *.motionkb.com A on ns.0trust.cloud (delegated_zones)

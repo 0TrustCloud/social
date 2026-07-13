@@ -1,0 +1,84 @@
+---
+pid: 17952
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "ssh root@0trust.cloud @'
+set -e
+RemoteDir=/opt/0trust
+for b in social ack bandy williwaw motionkb services platform oidc-lookup; do
+  mv -f ${RemoteDir}/bin/.upload/$b ${RemoteDir}/bin/$b
+  chmod +x ${RemoteDir}/bin/$b
+done
+rmdir ${RemoteDir}/bin/.upload 2>/dev/null || true
+mkdir -p ${RemoteDir}/social/data/blobs ${RemoteDir}/ack/data ${RemoteDir}/bandy/data
+
+ensure_env() {
+  file=$1; key=$2; val=$3
+  if grep -q \"^${key}=\" \"$file\" 2>/dev/null; then
+    sed -i \"s|^${key}=.*|${key}=${val}|\" \"$file\"
+  else
+    echo \"${key}=${val}\" >> \"$file\"
+  fi
+}
+
+[ -f ${RemoteDir}/config/social.env ] || cp ${RemoteDir}/config/social.env.example ${RemoteDir}/config/social.env
+[ -f ${RemoteDir}/config/ack.env ] || cp ${RemoteDir}/config/ack.env.example ${RemoteDir}/config/ack.env
+[ -f ${RemoteDir}/config/bandy.env ] || cp ${RemoteDir}/config/bandy.env.example ${RemoteDir}/config/bandy.env
+[ -f ${RemoteDir}/config/williwaw.env ] || cp ${RemoteDir}/config/williwaw.env.example ${RemoteDir}/config/williwaw.env
+[ -f ${RemoteDir}/config/motionkb.env ] || cp ${RemoteDir}/config/motionkb.env.example ${RemoteDir}/config/motionkb.env
+
+ensure_env ${RemoteDir}/config/social.env SOCIAL_PUBLIC_URL https://0trust.social
+ensure_env ${RemoteDir}/config/social.env SOCIAL_AUTH_URL https://0trust.0trust.cloud
+ensure_env ${RemoteDir}/config/ack.env ACK_SOCIAL_CDN_URL https://0trust.social
+ensure_env ${RemoteDir}/config/ack.env ACK_AUTH_URL https://defcon.0trust.cloud
+ensure_env ${RemoteDir}/config/ack.env ACK_PUBLIC_URL https://defcon.chat
+ensure_env ${RemoteDir}/config/bandy.env BANDY_SOCIAL_CDN_URL https://0trust.social
+ensure_env ${RemoteDir}/config/bandy.env BANDY_AUTH_URL https://bandy.0trust.cloud
+ensure_env ${RemoteDir}/config/bandy.env BANDY_PUBLIC_URL https://bandy.chat
+ensure_env ${RemoteDir}/config/williwaw.env WILLIWAW_SOCIAL_CDN_URL https://0trust.social
+ensure_env ${RemoteDir}/config/williwaw.env WILLIWAW_AUTH_URL https://williwaw.0trust.cloud
+ensure_env ${RemoteDir}/config/williwaw.env WILLIWAW_PUBLIC_URL https://williwaw.app
+ensure_env ${RemoteDir}/config/motionkb.env MOTIONKB_SOCIAL_CDN_URL https://0trust.social
+
+systemctl daemon-reload
+systemctl enable social ack bandy williwaw motionkb 0trust-services 0trust-platform 2>/dev/null || true
+systemctl restart 0trust-services
+sleep 4
+systemctl restart 0trust-platform
+sleep 4
+systemctl restart social ack bandy williwaw motionkb
+sleep 4
+
+echo \"=== service status ===\"
+for s in social ack bandy williwaw motionkb 0trust-services 0trust-platform; do
+  printf \"%s: \" \"$s\"
+  systemctl is-active \"$s\" || true
+done
+
+echo \"=== health checks ===\"
+curl -sS http://127.0.0.1:3085/_0trust/health | head -c 200; echo
+curl -sS -o /dev/null -w \"defcon.chat:%{http_code}\\n\" -H \"Host: defcon.chat\" http://127.0.0.1:3083/ 2>/dev/null || true
+curl -sS -o /dev/null -w \"bandy.chat:%{http_code}\\n\" -H \"Host: bandy.chat\" http://127.0.0.1:3084/ 2>/dev/null || true
+curl -sS -o /dev/null -w \"williwaw.app:%{http_code}\\n\" -H \"Host: williwaw.app\" http://127.0.0.1:3081/ 2>/dev/null || true
+curl -sS -o /dev/null -w \"0trust.social:%{http_code}\\n\" -H \"Host: 0trust.social\" http://127.0.0.1/ 2>/dev/null || true
+curl -sS -o /dev/null -w \"motionkb.com:%{http_code}\\n\" -H \"Host: motionkb.com\" http://127.0.0.1:8090/ 2>/dev/null || true
+dig @127.0.0.1 0trust.social A +short 2>/dev/null || true
+'@"
+started_at: 2026-07-07T01:10:45.243Z
+running_for_ms: 50119995 
+---
+=== service status ===
+social: active
+ack: active
+bandy: active
+williwaw: active
+motionkb: active
+0trust-services: active
+0trust-platform: active
+=== health checks ===
+{"cold_tier":"ultimate_db","hot_bytes":0,"media_kinds":["image","audio","video"],"ns":["ns.0trust.cloud","ns.0trust.services","ns.0trust.social"],"role":"content-delivery-node","service":"0trust.socia
+defcon.chat:200
+bandy.chat:200
+williwaw.app:200
+0trust.social:404
+motionkb.com:200
+206.189.239.120

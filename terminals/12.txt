@@ -1,0 +1,24 @@
+---
+pid: 15384
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\grego\\0TrustCloud\\deploy\\push-ack.ps1\""
+started_at: 2026-07-07T01:43:04.203Z
+running_for_ms: 48179988 
+---
+Building Ack (defcon.chat) for Linux...
+Syncing to root@0trust.cloud...
+scp: stat local "config/services-server.yaml": No such file or directory
+● ack.service - defcon.chat (0Trust VPI consumer)
+     Loaded: loaded (/etc/systemd/system/ack.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-07-07 01:43:28 UTC; 2s ago
+   Main PID: 124019 (ack)
+      Tasks: 3 (limit: 2315)
+     Memory: 2.5M (peak: 2.7M)
+        CPU: 23ms
+     CGroup: /system.slice/ack.service
+             └─124019 /opt/0trust/bin/ack
+
+Jul 07 01:43:28 ubuntu-s-1vcpu-2gb-nyc1 systemd[1]: Started ack.service - defcon.chat (0Trust VPI consumer).
+Jul 07 01:43:28 ubuntu-s-1vcpu-2gb-nyc1 ack[124019]: 2026/07/07 01:43:28 [Ack] defcon.chat listening on :3083 (identity: https://defcon.0trust.cloud)
+LISTEN 0      4096               *:3083            *:*    users:(("ack",pid=124019,fd=7))                        
+Ack deploy complete - https://defcon.chat on :3083

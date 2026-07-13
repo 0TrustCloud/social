@@ -1,0 +1,16 @@
+---
+pid: 18328
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\grego\\0TrustCloud\\deploy\\push-tunneltug-barges.ps1\""
+started_at: 2026-07-07T01:27:41.669Z
+running_for_ms: 49104999 
+---
+Building tunneltug-engine from C:\Users\grego\TunnelTug ...
+Deploying barge fleet to root@165.22.14.101 ...
+Created symlink /etc/systemd/system/multi-user.target.wants/tunneltug-barge.service → /etc/systemd/system/tunneltug-barge.service.
+active
+active
+{"barges":[{"control":"127.0.0.1:9001","id":0,"pid":751575,"public":"127.0.0.1:8445","restarts":1,"state":"running","uptime_sec":4},{"control":"127.0.0.1:9002","id":1,"pid":751574,"public":"127.0.0.1:8446","restarts":1,"state":"running","uptime_sec":4}],"lb_registration":"127.0.0.1:8444","mode":"barge","replicas":2,"running":2,"service":"server","status":"ok"}
+
+
+TunnelTug barge fleet deployed (only tunneltug-barge restarted)

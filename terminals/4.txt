@@ -1,0 +1,9 @@
+---
+pid: 14700
+cwd: "C:\Users\grego\0TrustCloud\social"
+command: "cd C:\\Users\\grego\\0TrustCloud\\social && go build -o bin/social.exe .; cd C:\\Users\\grego\\0TrustCloud; $env:GOOS='linux'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'; go build -o bin/platform ./cmd/platform; Remove-Item Env:GOOS,Env:GOARCH,Env:CGO_ENABLED -ErrorAction SilentlyContinue; scp bin/platform C:\\Users\\grego\\0TrustCloud\\config\\config.yaml C:\\Users\\grego\\0TrustCloud\\config\\config.production.yaml root@0trust.cloud:/tmp/; ssh root@0trust.cloud \"mv /tmp/platform /opt/0trust/bin/platform && chmod +x /opt/0trust/bin/platform && mv /tmp/config.yaml /tmp/config.production.yaml /opt/0trust/config/ && systemctl restart 0trust-platform && sleep 6 && dig @127.0.0.1 0trust.social NS +short && dig @127.0.0.1 ns.0trust.social A +short\""
+started_at: 2026-07-07T00:39:35.311Z
+running_for_ms: 51990008 
+---
+ns.0trust.services.
+ns.0trust.cloud.
