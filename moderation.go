@@ -140,6 +140,9 @@ func (app *App) handleModHideContent(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	if rec, ok, _ := app.Store.Get(id); ok {
+		app.syncContentSearch(rec)
+	}
 	_ = app.Audit.Record(actor, "hide_content", id, "")
 	http.Redirect(w, r, "/moderate", http.StatusSeeOther)
 }
@@ -158,6 +161,9 @@ func (app *App) handleModRestoreContent(w http.ResponseWriter, r *http.Request) 
 	if err := app.Store.SetStatus(id, moderation.StatusApproved); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+	if rec, ok, _ := app.Store.Get(id); ok {
+		app.syncContentSearch(rec)
 	}
 	_ = app.Audit.Record(actor, "restore_content", id, "")
 	http.Redirect(w, r, "/moderate", http.StatusSeeOther)

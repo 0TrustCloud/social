@@ -9,16 +9,19 @@ import (
 	"time"
 
 	"github.com/0TrustCloud/moderation"
+	"github.com/0TrustCloud/searchindex"
 )
 
 type App struct {
 	Config        Config
 	Store         *Store
 	Blobs         *BlobStore
+	S3            *S3Store
 	Attribution   *Attribution
 	Bans          *moderation.BanStore
 	Audit         *moderation.AuditLog
 	UploadLimiter *moderation.Limiter
+	Search        *searchindex.Client
 }
 
 func (app *App) handleHealth(w http.ResponseWriter, _ *http.Request) {
@@ -31,6 +34,12 @@ func (app *App) handleHealth(w http.ResponseWriter, _ *http.Request) {
 		"hot_bytes":   hotBytes,
 		"cold_tier":   "ultimate_db",
 		"media_kinds": []string{"image", "audio", "video"},
+		"s3": map[string]interface{}{
+			"style":       "path",
+			"versioning":  "mvcc",
+			"attribution": "sdf",
+			"prefix":      "/s3/{bucket}/{key}",
+		},
 	})
 }
 
@@ -113,6 +122,7 @@ func (app *App) handleUpload(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "metadata error", http.StatusInternalServerError)
 		return
 	}
+	app.syncContentSearch(rec)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -419,14 +429,22 @@ func (app *App) handleEmbedPolicy(w http.ResponseWriter, _ *http.Request) {
 			"hot_max_mb":  app.Config.HotMaxMB,
 			"cold_after":  app.Config.ColdAfter.String(),
 			"chunk_bytes": app.Config.ChunkBytes,
+			"s3_mvcc":     "ultimate_db slotted MVCC + content-addressed blobs",
 		},
 		"attribution": "sdf-chain",
 		"endpoints": map[string]string{
-			"upload": "POST /api/v1/content/upload",
-			"serve":  "GET /c/{id}",
-			"share":  "POST /api/v1/content/{id}/share",
-			"chain":  "GET /api/v1/content/{id}/chain",
-			"mine":   "GET /api/v1/content/mine",
+			"upload":          "POST /api/v1/content/upload",
+			"serve":           "GET /c/{id}",
+			"share":           "POST /api/v1/content/{id}/share",
+			"chain":           "GET /api/v1/content/{id}/chain",
+			"mine":            "GET /api/v1/content/mine",
+			"s3_put":          "PUT /s3/{bucket}/{key}",
+			"s3_get":          "GET /s3/{bucket}/{key}",
+			"s3_head":         "HEAD /s3/{bucket}/{key}",
+			"s3_delete":       "DELETE /s3/{bucket}/{key}",
+			"s3_list":         "GET /s3/{bucket}?prefix=&max-keys=",
+			"s3_versions":     "GET /s3/{bucket}/{key}?versions=1",
+			"s3_get_version":  "GET /s3/{bucket}/{key}?versionId=",
 		},
 	})
 }

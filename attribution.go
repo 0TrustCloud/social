@@ -89,6 +89,83 @@ func (a *Attribution) Originate(contentID, caller, mime string, size int64, hash
 	}, nil
 }
 
+// PutVersion mints an SDF link for a new S3 object version (MVCC write).
+// objectID is "bucket/key"; versionID is the immutable revision id (usually content hash).
+func (a *Attribution) PutVersion(objectID, caller, mime string, size int64, hash, versionID, parentJTI string) (ChainLink, error) {
+	script := fmt.Sprintf(`object:put(
+		mime("%s")
+		hash("%s")
+		size("%d")
+		version("%s")
+	)`, mime, hash, size, versionID)
+	args := map[string]interface{}{
+		"object_id":  objectID,
+		"mime":       mime,
+		"size":       size,
+		"hash":       hash,
+		"version_id": versionID,
+	}
+	if parentJTI = strings.TrimSpace(parentJTI); parentJTI != "" {
+		args["parent_jti"] = parentJTI
+	}
+	tx := securedataformat.DataInvocation{
+		TargetAddress: objectTarget(objectID),
+		Caller:        caller,
+		Nonce:         a.nextNonce(objectID),
+		Method:        "PUT",
+		Profile:       securedataformat.ProfileStructuredLog,
+		Args:          args,
+	}
+	token, err := a.engine.CompileSecureData(script, tx)
+	if err != nil {
+		return ChainLink{}, err
+	}
+	return ChainLink{
+		Nonce:     tx.Nonce,
+		Method:    tx.Method,
+		Caller:    caller,
+		ParentJTI: parentJTI,
+		Token:     token,
+	}, nil
+}
+
+// DeleteVersion mints a tombstone attribution link for an S3 object delete.
+func (a *Attribution) DeleteVersion(objectID, caller, versionID, parentJTI string) (ChainLink, error) {
+	script := fmt.Sprintf(`object:delete(
+		version("%s")
+	)`, versionID)
+	args := map[string]interface{}{
+		"object_id":  objectID,
+		"version_id": versionID,
+	}
+	if parentJTI = strings.TrimSpace(parentJTI); parentJTI != "" {
+		args["parent_jti"] = parentJTI
+	}
+	tx := securedataformat.DataInvocation{
+		TargetAddress: objectTarget(objectID),
+		Caller:        caller,
+		Nonce:         a.nextNonce(objectID),
+		Method:        "DELETE",
+		Profile:       securedataformat.ProfileStructuredLog,
+		Args:          args,
+	}
+	token, err := a.engine.CompileSecureData(script, tx)
+	if err != nil {
+		return ChainLink{}, err
+	}
+	return ChainLink{
+		Nonce:     tx.Nonce,
+		Method:    tx.Method,
+		Caller:    caller,
+		ParentJTI: parentJTI,
+		Token:     token,
+	}, nil
+}
+
+func objectTarget(id string) string {
+	return "object:" + strings.TrimSpace(id)
+}
+
 // Share appends a child link when content is embedded in a trusted consumer.
 func (a *Attribution) Share(contentID, caller, parentJTI, via string) (ChainLink, error) {
 	parentJTI = strings.TrimSpace(parentJTI)

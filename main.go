@@ -48,12 +48,14 @@ func main() {
 		Config:        cfg,
 		Store:         NewStore(db),
 		Blobs:         blobs,
+		S3:            NewS3Store(db),
 		Attribution:   attr,
 		Bans:          moderation.NewBanStore(db, ModPageID),
 		Audit:         moderation.NewAuditLog(db, ModPageID),
 		// Chat/product media uploads: 5 per 20 minutes — nudge heavy media to williwaw.app.
 		UploadLimiter: moderation.NewLimiter(5, 20*time.Minute),
 	}
+	app.initSearchIndex()
 
 	stop := make(chan struct{})
 	defer close(stop)
@@ -66,6 +68,7 @@ func main() {
 	mux.HandleFunc("/api/v1/content/upload", app.handleUpload)
 	mux.HandleFunc("/api/v1/content/mine", app.handleMine)
 	mux.HandleFunc("/c/", app.handleServe)
+	app.mountS3(mux)
 	app.mountModeration(mux)
 
 	mux.HandleFunc("/api/v1/content/", func(w http.ResponseWriter, r *http.Request) {
@@ -94,15 +97,16 @@ func main() {
 			"/api/v1/content/upload",
 			"/api/v1/content/",
 		},
-		// video max 64MB + multipart overhead
-		MaxBodyBytes:              70 << 20,
+		// video max 64MB + multipart; OCI barge layers on /s3/tunneltug-hub up to ~128MB
+		MaxBodyBytes:              130 << 20,
 		CrossOriginResourcePolicy: "cross-origin",
 	}, otrust.Mount(mux, ot))
-	// Authenticated CDN routes require DBSC (same gate as vpn.0trust.services / Shield).
-	// Public content /c/{id} and embed-policy stay open for cross-product embeds.
+	// Authenticated CDN/S3 write routes require DBSC (same gate as vpn.0trust.services / Shield).
+	// Public content /c/{id}, S3 GET/HEAD/list, and embed-policy stay open for embeds/clients.
+	// PUT/DELETE /s3/ enforce APISession + DBSC when session is present (GateAllWithSession).
 	handler = product_security.DBSCMiddleware(product_security.DBSCOptions{
 		SessionBase:   cfg.AuthURL,
-		LoginBeginURL: strings.TrimRight(cfg.AuthURL, "/") + "/auth/login/begin",
+		LoginBeginURL: strings.TrimRight(cfg.PublicOrigin, "/") + "/auth",
 		ProtectPrefixes: []string{
 			"/api/v1/content/upload",
 			"/api/v1/content/mine",
@@ -110,10 +114,12 @@ func main() {
 		},
 		ExemptPrefixes: []string{
 			"/auth", "/c/", "/api/v1/embed-policy", "/_0trust/",
+			// S3 reads are public; mutations check session in-handler.
+			"/s3/",
 		},
-		GateAllWithSession: false,
+		GateAllWithSession: true,
 	}, handler)
-	log.Printf("[social] 0trust.social CDN on %s (hot disk + cold db; DBSC on uploads; 5/20m limit)", cfg.ListenAddr)
+	log.Printf("[social] 0trust.social CDN+S3 on %s (hot disk + cold db + MVCC versions; DBSC on writes; 5/20m limit)", cfg.ListenAddr)
 	orch.Boot(cfg.ListenAddr)
 	server := &http.Server{
 		Addr:              cfg.ListenAddr,
